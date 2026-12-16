@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL, fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readSqlite } from "../core/sqlite.mjs";
 import { BinaryReader } from "@bufbuild/protobuf/wire";
 
 // Unofficial field map: github.com/miiiiiiich/agent-walker/blob/main/docs/agy.md
@@ -40,12 +40,9 @@ function query(file, sql) {
   const before = fs.statSync(file);
   const wal = () => fs.existsSync(file + "-wal") || fs.existsSync(file + "-journal");
   const live = wal();
-  const uri = pathToFileURL(file).href + (live ? "?mode=ro" : "?immutable=1");
-  const result = execFileSync("sqlite3", ["-readonly", "-json", uri, sql], {
-    stdio: ["ignore", "pipe", "ignore"], encoding: "utf8", maxBuffer: 128 * 1024 * 1024
-  });
+  const result = readSqlite(file, sql, { immutable: !live });
   if (!live && (wal() || fs.statSync(file).mtimeMs !== before.mtimeMs)) throw Error("store changed");
-  return result ? JSON.parse(result) : [];
+  return result;
 }
 
 function workspace(uri) {

@@ -69,6 +69,8 @@ figcaption{text-align:center;font-size:13px;margin-top:8px}
 .switch{gap:28px;border-bottom:1px solid var(--rule);margin:14px 0 18px}
 .switch button{padding:12px 0;border-bottom:3px solid transparent;color:var(--muted);font-weight:bold}
 .switch button[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+.platform{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:15px}
+.platform select{max-width:72%;font:inherit;border:1px solid var(--rule);border-radius:5px;background:var(--panel);color:var(--ink);padding:8px;cursor:pointer}
 .account{font-size:15px}
 input{margin:0;accent-color:var(--accent);width:17px;height:17px}
 #prompt{display:block;resize:vertical;overflow-wrap:anywhere;width:100%;max-height:42dvh;min-height:118px;font:15px/1.65 var(--mono);margin:16px 0 12px;border:1px solid var(--rule);border-radius:5px;background:var(--panel);padding:14px}
@@ -110,7 +112,7 @@ footer a{color:var(--muted)}
   .lineup{grid-template-columns:1fr 1.25fr;gap:15px 8px;padding:23px 0;font-size:14px}
   .lineup span{justify-content:start}
   figure{width:min(100%,420px);margin:auto}
-  #instructions{padding:18px}#prompt{font-size:14px;padding:10px}
+  #instructions{padding:18px}#prompt{font-size:14px;padding:10px}.platform,.platform select{font-size:13px}
   #posters .pair{padding-bottom:38px}#posters .gallery{margin-bottom:48px}
   footer,footer a{font-size:12px;gap:8px}
 }

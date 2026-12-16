@@ -30,7 +30,7 @@
     <p>这一年，你用掉了多少 Token？<br>把每天的用量、最长的连续创作和最合拍的 AI 搭档，刻进你的年度唱片。</p>
     <div class="cta">
       <button class="primary" id="quick-copy">{{icon:copy}}复制给 AI</button>
-      <a class="outline" href="./demo/">{{demo}} {{icon:arrow-up-right}}</a>
+      <a class="outline" href="./demo/">年报示例 {{icon:arrow-up-right}}</a>
     </div>
     <div class="options">
       <small>{{icon:lock-keyhole}}本地生成 · 免登录</small>
@@ -40,7 +40,7 @@
     <output id="quick-status" role="status"></output>
   </article>
   <figure><a href="./demo/" aria-label="打开虚构数据示例年报"><canvas id="vinyl" width="1440" height="1440" aria-label="示例年内每日 Token 用量"></canvas></a>
-    <figcaption>{{preview}}</figcaption>
+    <figcaption>示例采用虚构数据。</figcaption>
   </figure>
 </section>
 <dialog id="instructions" aria-labelledby="generate-title">
@@ -52,6 +52,7 @@
     <button data-mode="agent" aria-pressed="true">发给 AI 助手</button>
     <button data-mode="terminal" aria-pressed="false">终端命令</button>
   </div>
+  <label class="platform">运行环境<select id="platform" autocomplete="off"><!--platforms--></select></label>
   <label class="account"><input id="account" type="checkbox" autocomplete="off">补充已登录的 Codex 账户日用量</label>
   <textarea id="prompt" spellcheck="false" aria-label="本地生成指令" readonly></textarea>
   <small id="hint"></small>
@@ -79,11 +80,12 @@
 <section id="privacy"><div class="wrap pair">
   <article><div class="edition"><span>02</span> FAQ</div><h2>数据留给自己。<br>海报发给朋友。</h2></article>
   <div class="answers">
-    <details open><summary>复制之后，发给谁？</summary><p>把指令粘贴给能在你电脑上运行命令的助手，例如 Codex 或 Claude Code。也可以直接用<a href="#make" data-preview="terminal" aria-haspopup="dialog">终端命令</a>。推荐 Node.js 24+ 和 sqlite3，首次运行 npx 通常需要联网下载工具。</p></details>
+    <details open><summary>复制之后，发给谁？</summary><p>把指令粘贴给能在你电脑上运行命令的助手，例如 Codex 或 Claude Code。也可以直接用<a href="#make" data-preview="terminal" aria-haspopup="dialog">终端命令</a>。推荐 Node.js 24+，无需另装 SQLite。首次运行 npx 通常需要联网下载工具。</p></details>
+    <details><summary>Windows 和 WSL 用哪一份记录？</summary><p>在使用 AI 工具的环境里生成。Windows 原生用 PowerShell；记录在 WSL 里，就在预览指令中选 WSL，进入对应发行版运行。两边的用户目录分开统计，不会自动合并。</p></details>
     <details><summary>没登录，或只用了一款工具，可以生成吗？</summary><p>可以。有一款支持的工具留下了当年的有效 Token 记录就够了。首页指令只统计本机记录，含仍在本机的 Codex 归档，不查询账户，也不导入账单。日志缺失的日期不做估算。</p></details>
     <details><summary>年报存在哪里？哪些内容可以分享？</summary><p>默认指令将年报写入用户主目录下的 <code>.agentrecord/recaps/2026-local</code>。wrapped.html 和 wrapped.json 可能包含项目名、使用时间或私人信息，请勿公开。分享前只选你确认过的海报，二维码仅指向 recap.ouvo.ai。</p></details>
     <details><summary>账户日用量和订阅费用怎么算？</summary><p>可以在<a href="#make" data-preview="agent" aria-haspopup="dialog">预览指令</a>中选用已登录的 Codex 账户日汇总，结果另存到 <code>2026-account</code>。同一天不与本地记录重复相加。订阅费用和剩余额度不换算成 Token。</p></details>
-    <details><summary>如何长期保存用量？</summary><p>在本机运行 <code>{{sync}}</code> 可将本地统计增量写入账本。用 <code>wrapped --from-ledger</code> 回放。删除源日志不会自动清除旧统计。</p></details>
+    <details><summary>如何长期保存用量？</summary><p>在本机运行 <code id="sync">{{sync}}</code> 可将本地统计增量写入账本。用 <code>wrapped --from-ledger</code> 回放。删除源日志不会自动清除旧统计。</p></details>
   </div>
 </div></section>
 </main>

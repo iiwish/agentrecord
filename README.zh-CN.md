@@ -39,10 +39,18 @@
 [AI Recap 官网](https://recap.ouvo.ai/) · [示例年报](https://recap.ouvo.ai/demo/)
 
 ```bash
-npx -y @iiwish/agentrecord@0.3.0 wrapped --year 2026 --locale zh-CN --no-account-usage --output ~/.agentrecord/recaps/2026-local --open
+npx -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
-在仓库中使用 Node.js 24、SQLite CLI 和 pnpm：
+Windows PowerShell 请使用：
+
+```powershell
+npx.cmd -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+```
+
+年报推荐 Node.js 24+，使用内置 SQLite，无需单独安装 sqlite3。macOS、Linux 和 WSL 使用第一条命令。Windows 与 WSL 的主目录分开统计，请在实际使用 AI 工具的环境内运行。`agentrecord doctor` 显示运行环境与默认数据源。若浏览器未自动打开，可手动打开输出目录中的 `wrapped.html`。
+
+在仓库中使用 Node.js 24 和 pnpm：
 
 ```bash
 pnpm install --frozen-lockfile

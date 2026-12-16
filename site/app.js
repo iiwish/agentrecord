@@ -13,16 +13,25 @@ document.addEventListener("recap:appearance",vinyl);
 
 const dialog=el("instructions"), account=el("account"), promptBox=el("prompt");
 const controls=document.querySelectorAll("[data-mode]");
+const platform=el("platform");
+platform.value=detectPlatform(navigator);
+const selected=()=>instructions[platform.value];
+el("sync").textContent=selected().sync;
+platform.onchange=()=>{
+  el("sync").textContent=selected().sync;
+  switchMode(mode);
+};
 let mode="agent", request=0;
 function switchMode(next){
   mode=next;
   request++;
   controls.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
-  promptBox.value=instructions[account.checked?"account":"local"][mode];
+  promptBox.value=selected()[account.checked?"account":"local"][mode];
   promptBox.rows=mode==="agent"?11:4;
   el("copy").querySelector("span").textContent=mode==="agent"?"复制给 AI":"复制终端命令";
   el("hint").textContent=mode==="agent"?"适用于能运行本机命令的助手，如 Codex、Claude Code。":
-    "推荐 Node.js 24+ 和 sqlite3。首次运行可能联网下载工具，重复运行会覆盖同目录的年报。";
+    platform.value==="wsl"?"在记录所在的 WSL 发行版中运行，使用 Node.js 24+。同目录的年报会被覆盖。":
+    "推荐 Node.js 24+，无需另装 SQLite。首次运行可能联网下载，同目录的年报会被覆盖。";
   el("result").textContent="";
 }
 function preview(next){
@@ -49,7 +58,7 @@ async function copy(quick){
   const result=el(quick?"quick-status":"result");
   result.textContent="";
   try{
-    await navigator.clipboard.writeText(quick?instructions.local.agent:promptBox.value);
+    await navigator.clipboard.writeText(quick?selected().local.agent:promptBox.value);
     if(id!==request)return;
     result.textContent=quick?"已复制，请粘贴到本机的 Codex 或 Claude Code。":
       mode==="agent"?"已复制 AI 指令":"已复制终端命令";

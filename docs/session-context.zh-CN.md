@@ -7,7 +7,7 @@
 - `src/cli.mjs` 分发命令，`src/build/` 生成工作画像，`src/wrapped/` 汇总年度用量。
 - `site/` 是 [AI Recap](https://recap.ouvo.ai/) 的静态站点源码，示例仅使用构建时生成的虚构数据。
 
-在仓库根目录使用 Node.js 24、sqlite3 和 pnpm：
+在仓库根目录使用 Node.js 24 和 pnpm：
 
 ```bash
 pnpm install --frozen-lockfile

@@ -13,10 +13,36 @@ export function safePathSegment(value) {
 }
 
 export function expandHome(value) {
-  if (!value) return value;
-  if (value === "~") return process.env.HOME || value;
-  if (value.startsWith("~/")) return path.join(process.env.HOME || "", value.slice(2));
-  return value;
+  if (!value || !/^~(?:[\\/]|$)/.test(value)) return value;
+  // Native Windows uses USERPROFILE. WSL has its own POSIX home.
+  const home = os.homedir();
+  if (!path.isAbsolute(home)) throw Error("Cannot resolve the user home directory");
+  return path.join(home, value.slice(2));
+}
+
+export function runtimePlatform(platform = process.platform, env = process.env, release = os.release()) {
+  if (platform === "linux" && (env.WSL_DISTRO_NAME || env.WSL_INTEROP || /microsoft/i.test(release))) return "wsl";
+  return platform;
+}
+
+// Follow the active client's configuration, never search another user's home or mounted drives.
+export function clientPaths() {
+  const dir = (variable, fallback) => {
+    const value = expandHome(process.env[variable]);
+    return value && path.isAbsolute(value) ? path.normalize(value) : expandHome(fallback);
+  };
+  const codex = dir("CODEX_HOME", "~/.codex");
+  return {
+    codex,
+    sessions: path.join(codex, "sessions"),
+    archive: path.join(codex, "archived_sessions"),
+    opencode: path.join(dir("XDG_DATA_HOME", "~/.local/share"), "opencode"),
+    claude: path.join(dir("CLAUDE_CONFIG_DIR", "~/.claude"), "projects"),
+    workbuddy: expandHome("~/.workbuddy/projects"),
+    deepseek: expandHome("~/.dsh/sessions"),
+    antigravity: ["antigravity", "antigravity-cli", "antigravity-ide", "antigravity-acp"]
+      .map(d => expandHome("~/.gemini/" + d))
+  };
 }
 
 export function resolvePath(value, baseDir = process.cwd()) {
@@ -141,6 +167,7 @@ export function createDefaultConfig({ owner, ownerDisplayName, profilesDir = "pr
 }
 
 export function loadConfig(options = {}) {
+  const locations = clientPaths();
   const configPath = resolvePath(options.config || process.env.AGENTRECORD_CONFIG || CONFIG_FILE);
   const configDir = path.dirname(configPath);
   const rawConfig = readJsonIfExists(configPath) || {};
@@ -162,11 +189,12 @@ export function loadConfig(options = {}) {
   const sessionsOverride = options.codexSessionsDir || options.sessionsDir || process.env.AGENTRECORD_CODEX_SESSIONS_DIR;
   const configuredSessionRoots = rawConfig.codex?.session_roots || rawConfig.codex?.sessions_roots || rawConfig.codex?.sessions_dirs;
   const configuredSessionDir = rawConfig.codex?.sessions_dir || rawConfig.codex?.session_dir;
-  const sessionRootsRaw = sessionsOverride
-    ? splitPathList(sessionsOverride)
-    : configuredSessionRoots
-      ? Array.isArray(configuredSessionRoots) ? configuredSessionRoots : splitPathList(configuredSessionRoots)
-      : [configuredSessionDir || "~/.codex/sessions"];
+  const configuredRoots = configuredSessionRoots
+    ? (Array.isArray(configuredSessionRoots) ? configuredSessionRoots : splitPathList(configuredSessionRoots))
+    : [configuredSessionDir || locations.sessions];
+  // The portable defaults written by init follow client-specific home overrides.
+  const sessionRootsRaw = sessionsOverride ? splitPathList(sessionsOverride)
+    : configuredRoots.map(root => root === "~/.codex/sessions" ? locations.sessions : root);
   const accountUsageConfig = rawConfig.codex?.account_usage || {};
   const accountUsageEnabled = typeof options.accountUsage === "boolean"
     ? options.accountUsage
@@ -176,11 +204,13 @@ export function loadConfig(options = {}) {
   const opencodeEnabled = typeof options.opencode === "boolean"
     ? options.opencode
     : opencodeConfig.enabled !== false;
-  const opencodeDataDirRaw = options.opencodeDataDir || process.env.AGENTRECORD_OPENCODE_DATA_DIR || opencodeConfig.data_dir || "~/.local/share/opencode";
+  const customDataDir = options.opencodeDataDir || process.env.AGENTRECORD_OPENCODE_DATA_DIR;
+  const opencodeDataDirRaw = customDataDir || (opencodeConfig.data_dir !== "~/.local/share/opencode" && opencodeConfig.data_dir) || locations.opencode;
   const opencodeDatabaseRaw = options.opencodeDb
     || options.opencodeDatabase
     || process.env.AGENTRECORD_OPENCODE_DB
-    || opencodeConfig.database_path
+    || (customDataDir && path.join(customDataDir, "opencode.db"))
+    || (opencodeConfig.database_path !== "~/.local/share/opencode/opencode.db" && opencodeConfig.database_path)
     || opencodeConfig.db_path
     || path.join(opencodeDataDirRaw, "opencode.db");
   const claudeCodeConfig = rawConfig.claude_code || rawConfig.claudeCode || {};
@@ -190,9 +220,9 @@ export function loadConfig(options = {}) {
   const claudeCodeProjectsDirRaw = options.claudeCodeProjectsDir
     || options.claudeProjectsDir
     || process.env.AGENTRECORD_CLAUDE_CODE_PROJECTS_DIR
-    || claudeCodeConfig.projects_dir
+    || (claudeCodeConfig.projects_dir !== "~/.claude/projects" && claudeCodeConfig.projects_dir)
     || claudeCodeConfig.projectsDir
-    || "~/.claude/projects";
+    || locations.claude;
   const privacyMode = options.privacy || rawConfig.privacy?.mode || "strict";
   const publicProjectPaths = typeof options.publicProjectPaths === "boolean"
     ? options.publicProjectPaths
@@ -245,7 +275,9 @@ export function loadConfig(options = {}) {
         enabled: rawConfig.memory?.enabled !== false,
         registryPath: rawConfig.memory?.enabled === false
           ? null
-          : resolvePath(options.memoryFile || process.env.AGENTRECORD_MEMORY_FILE || rawConfig.memory?.registry_path || "~/.codex/memories/MEMORY.md", configDir)
+          : resolvePath(options.memoryFile || process.env.AGENTRECORD_MEMORY_FILE ||
+            (rawConfig.memory?.registry_path !== "~/.codex/memories/MEMORY.md" && rawConfig.memory?.registry_path) ||
+            path.join(locations.codex, "memories", "MEMORY.md"), configDir)
       },
       evidenceRulesPaths: unique(evidenceRulesRaw.map((item) => resolvePath(item, configDir))),
       report: {

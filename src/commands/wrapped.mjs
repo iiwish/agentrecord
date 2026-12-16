@@ -3,15 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { loadConfig, resolvePath, expandHome } from "../core/config.mjs";
+import { clientPaths, loadConfig, resolvePath } from "../core/config.mjs";
 import { readCodexAccountUsage } from "../build/codex-account.mjs";
 import { collectLocal, peakGit } from "../wrapped/sources.mjs";
 import { accountDays, summarize } from "../wrapped/annual.mjs";
-import { openFile } from "./open.mjs";
+import { openFile, browserCandidates } from "./open.mjs";
 import { loadBilling, billingProfile } from "../wrapped/billing.mjs";
 
-function defaultIndex() {
-  const root = expandHome("~/.codex");
+function defaultIndex(root) {
   if (!fs.existsSync(root)) return null;
   const file = fs.readdirSync(root).filter(f => /^state_\d+\.sqlite$/.test(f))
     .sort((a, b) => b.localeCompare(a, "en", { numeric: true }))[0];
@@ -24,10 +23,7 @@ function renderPng(html, output) {
     const file = path.join(dir, "poster.html");
     const png = path.join(dir, "poster.png");
     fs.writeFileSync(file, html);
-    const apps = process.env.CHROME_PATH ? [process.env.CHROME_PATH] : [
-      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "google-chrome", "chromium", "chromium-browser"
-    ];
-    for (const app of apps) {
+    for (const app of browserCandidates()) {
       try {
         execFileSync(app, ["--headless", "--disable-background-networking", "--no-first-run", "--disable-sync",
           "--disable-extensions", "--hide-scrollbars", "--force-device-scale-factor=1", "--window-size=1080,1440",
@@ -61,17 +57,18 @@ export async function buildAnnual(options, sync = false) {
     return {purged:true};
   }
   if (options.fromLedger && (sync || options.archive===false || options.codexDays)) throw Error("--from-ledger reads a full saved edition; cannot filter or append");
-  const defaults = config.codex.sessionRoots.length === 1 && config.codex.sessionRoots[0] === expandHome("~/.codex/sessions");
+  const locations = clientPaths();
+  const defaults = config.codex.sessionRoots.length === 1 && config.codex.sessionRoots[0] === locations.sessions;
   const includeArchive = options.archive !== false;
-  if (defaults && includeArchive) config.codex.sessionRoots.push(expandHome("~/.codex/archived_sessions"));
-  const state = options.fromLedger ? null : options.codexState ? resolvePath(options.codexState) : defaults ? defaultIndex() : null;
+  if (defaults && includeArchive) config.codex.sessionRoots.push(locations.archive);
+  const state = options.fromLedger ? null : options.codexState ? resolvePath(options.codexState) : defaults ? defaultIndex(locations.codex) : null;
   if (state && !fs.existsSync(state)) throw Error("Codex index not found");
   config.antigravity = options.antigravity === false ? [] : options.antigravityDir ? [resolvePath(options.antigravityDir)]
-    : ["antigravity", "antigravity-cli", "antigravity-ide", "antigravity-acp"].map(d => expandHome("~/.gemini/" + d));
+    : locations.antigravity;
   config.deepseek = options.deepseek === false || (!defaults && !options.deepseekDir) ? null
-    : resolvePath(options.deepseekDir || "~/.dsh/sessions");
+    : resolvePath(options.deepseekDir || locations.deepseek);
   config.workbuddy = options.workbuddy === false || (!defaults && !options.workbuddyDir) ? null
-    : resolvePath(options.workbuddyDir || "~/.workbuddy/projects");
+    : resolvePath(options.workbuddyDir || locations.workbuddy);
   const projectRoot = resolvePath(options.projectRoot || options.gitRoot);
   const input = { year, timezone, asOf, state, projectRoot, includeArchive };
   let buckets = [], unavailable = false;
@@ -144,7 +141,10 @@ export async function runWrapped({ options }) {
   if (options.png) renderPng(share, path.join(dir, "wrapped.png"));
   if (options.open) {
     const result = await openFile(file);
-    if (!result.ok) throw Error(result.message);
+    if (!result.ok) {
+      const message = locale === "zh-CN" ? "年报已生成，无法自动打开，请手动打开：" : "Report saved. Open this file manually:";
+      console.error(message, file);
+    }
   }
   console.log(JSON.stringify({ ok: true, dir, year: report.year, as_of: report.asOf, active: report.active,
     codex_account_end: report.accountEnd, total: report.total, code: report.persona.code,

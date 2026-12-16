@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { summarize } from "../src/wrapped/annual.mjs";
 import { glyph } from "../src/wrapped/glyphs.mjs";
-import { instructions } from "./instructions.mjs";
+import { instructions, platforms, detectPlatform } from "./instructions.mjs";
 import { appearance, renderReport, posterInput, matrix, studio, brandIcon, galleryStyles } from "../src/wrapped/render.mjs";
 import { names } from "../src/wrapped/identity.mjs";
 import { brands, clientMarks, iconLicense } from "../src/wrapped/brands.mjs";
@@ -14,9 +14,8 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const out=path.resolve(here,"../site-dist");
 const {version}=JSON.parse(fs.readFileSync(path.join(here,"../package.json")));
 const year=2026;
-const cliVersion=process.env.RECAP_CLI_VERSION ?? version;
-if (![version,"0.1.0"].includes(cliVersion)) throw Error("Unsupported CLI version");
-const commands=instructions(year,cliVersion);
+const commands=Object.fromEntries(Object.keys(platforms).map(p=>[p,instructions(year,version,p)]));
+const options=Object.entries(platforms).map(([id,label])=>`<option value="${id}">${label}</option>`).join("");
 const read=f=>fs.readFileSync(path.join(here,f),"utf8");
 const write=(f,s)=>fs.writeFileSync(path.join(out,f),s);
 
@@ -51,15 +50,13 @@ function checkDirectory(rel="") {
 }
 checkDirectory();
 const marks=Object.keys(brands).map(key=>`<label><input type="checkbox" value="${key}">${brandIcon(key)}${brands[key].label}</label>`).join("");
-const preview = cliVersion!==version;
-const lineup=Object.keys(clientMarks).filter(key=>!preview || key!=="workbuddy")
+const lineup=Object.keys(clientMarks)
   .map(key=>`<span>${brandIcon(key)}${clientMarks[key].label}</span>`).join("");
 const home=read("index.html").replace("<!--studio-->",studio(true)).replace("<!--stamps-->",marks)
-  .replace("<!--clients-->",lineup).replaceAll("{{version}}",cliVersion).replace("{{sync}}",commands.sync)
-  .replace("{{demo}}",preview?"新版预览":"年报示例")
-  .replace("{{preview}}",preview?`示例为新版预览，npm v${cliVersion} 的报告样式与工具支持有所不同。`:"示例采用虚构数据。")
+  .replace("<!--clients-->",lineup).replace("<!--platforms-->",options)
+  .replaceAll("{{version}}",version).replace("{{sync}}",commands.linux.sync)
   .replace(/\{\{icon:([\w-]+)\}\}/g,(_,name)=>glyph(name));
-if(home.includes("{{") || home.includes(">undefined<") || !home.includes(commands.sync)) throw Error("Incomplete site template");
+if(home.includes("{{") || home.includes(">undefined<") || !home.includes(commands.linux.sync)) throw Error("Incomplete site template");
 fs.mkdirSync(path.join(out,"demo"),{recursive:true});
 write("demo/index.html",report);
 write("index.html",home);
@@ -73,6 +70,7 @@ const names=${JSON.stringify(names)};
 const values=${JSON.stringify(demo.days.map(d=>d.tokens))};
 const matrix=${JSON.stringify(matrix)};
 const instructions=${JSON.stringify(commands)};
+${detectPlatform}
 (${appearance})();
 ${topPair}
 ${clientTracks}
@@ -92,4 +90,4 @@ write("_headers",`/*
   Content-Security-Policy: default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
   X-Robots-Tag: noindex
 `);
-console.log("Built synthetic recap site",version,"for CLI",cliVersion);
+console.log("Built synthetic recap site",version);

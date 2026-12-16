@@ -39,10 +39,18 @@ It is **not** a hiring score, a competitive leaderboard, an arbitrary certificat
 [AI Recap](https://recap.ouvo.ai/) · [Synthetic example](https://recap.ouvo.ai/demo/)
 
 ```bash
-npx -y @iiwish/agentrecord@0.3.0 wrapped --year 2026 --locale en-US --no-account-usage --output ~/.agentrecord/recaps/2026-local --open
+npx -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
-From a checkout, with Node.js 24, SQLite CLI and pnpm:
+For Windows PowerShell:
+
+```powershell
+npx.cmd -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+```
+
+Use Node.js 24+ for the built-in SQLite engine. The first command works in macOS, Linux and WSL shells. Windows and WSL have separate homes; run the command where your tools store their sessions. `agentrecord doctor` reports the environment and default locations. If a browser is unavailable, open `wrapped.html` in the output directory manually.
+
+From a checkout, with Node.js 24 and pnpm:
 
 ```bash
 pnpm install --frozen-lockfile

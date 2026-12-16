@@ -13,7 +13,11 @@ A local, calendar-year edition of the AI work record. The report presents monthl
 
 No sign-in, subscription or console import is required. With dependencies installed, `node src/cli.mjs wrapped --year 2026 --no-account-usage` scans local records without launching the Codex account client. A normal scan falls back to local events if the client is missing or signed out. No dated usage in any source produces an error, not a fabricated report. `--from-ledger` replays the stored edition, including any account days already in it.
 
-Use Node 24 for native Zstandard streams, and SQLite CLI with JSON support. Example:
+Use Node.js 24+ for native Zstandard streams and read-only SQLite queries. Older runtimes without `node:sqlite` need an external `sqlite3` with JSON support for database sources; the incremental ledger requires the built-in engine.
+
+The CLI expands `~/` using the native home, including `USERPROFILE` on Windows. Run `npx.cmd` in Windows PowerShell and `npx` in macOS, Linux or WSL. The site suggests a command for the browser host; select WSL explicitly for a Linux distribution. Only the active environment is searched. No automatic merging across mounted Windows and Linux homes. `doctor` lists the runtime and default locations. `CODEX_HOME`, `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME` select client-specific roots; explicit CLI paths take precedence. The default Codex home includes both `sessions` and `archived_sessions` and the latest numbered thread index.
+
+For `--png`, set `CHROME_PATH` to a local Chromium-compatible executable if it is not auto-detected. A browser is not needed to write HTML and JSON. Example:
 
 ```sh
 node src/cli.mjs wrapped --year 2026 --locale zh-CN --timezone Asia/Tokyo --git-root ~/projects --png

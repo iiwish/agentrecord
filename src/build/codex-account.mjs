@@ -1,4 +1,6 @@
 import { spawn } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 
 const DEFAULT_TIMEOUT_MS = 15000;
 
@@ -43,9 +45,28 @@ export async function readCodexAccountUsage(options = {}) {
   }
 }
 
+// npm's Windows .cmd shim cannot be spawned directly. Run its JS entry without a shell.
+export function codexCommand(executable, platform = process.platform, search = process.env.PATH || "") {
+  if (platform === "win32" && executable === "codex") {
+    for (const entry of search.split(";")) {
+      const dir = entry.replace(/^"|"$/g, "");
+      if (!path.isAbsolute(dir)) continue;
+      const native = path.join(dir, "codex.exe");
+      if (fs.existsSync(native)) return [native, ["app-server"]];
+      const script = path.join(dir, "node_modules", "@openai", "codex", "bin", "codex.js");
+      if (fs.existsSync(path.join(dir, "codex.cmd")) && fs.existsSync(script)) {
+        return [process.execPath, [script, "app-server"]];
+      }
+    }
+  }
+  return [executable, ["app-server"]];
+}
+
 function callCodexAppServer({ executable, timeoutMs }) {
   return new Promise((resolve, reject) => {
-    const child = spawn(executable, ["app-server"], {
+    const [command, args] = codexCommand(executable);
+    const child = spawn(command, args, {
+      windowsHide: true,
       stdio: ["pipe", "pipe", "ignore"]
     });
 

@@ -5,11 +5,17 @@ import zlib from "node:zlib";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { DatabaseSync } from "node:sqlite";
 import { collectLocal } from "../src/wrapped/sources.mjs";
 import { summarize } from "../src/wrapped/annual.mjs";
 import { renderReport, posterInput } from "../src/wrapped/render.mjs";
 import { BinaryWriter } from "@bufbuild/protobuf/wire";
 import { generation } from "../src/wrapped/antigravity.mjs";
+
+function execute(file, sql) {
+  const db = new DatabaseSync(file);
+  try { db.exec(sql); } finally { db.close(); }
+}
 
 test("generation totals include cache, not the model enum or duplicate reasoning; reject schema drift", () => {
   const field = (i, bytes) => new BinaryWriter().tag(i, 2).bytes(bytes).finish();
@@ -41,7 +47,7 @@ test("compressed archive, stale .jsonl paths, no orphan or duplicate contributio
   fs.mkdirSync(archive);
   const state = path.join(dir, "state.sqlite");
   const id = "aaaa0000-0000-0000-0000-000000000001";
-  execFileSync("sqlite3", [state, "CREATE TABLE threads(id,created_at,cwd,model,tokens_used,archived); INSERT INTO threads VALUES ('" + id + "',1767300000,'/project','m',999,1);"]);
+  execute(state, "CREATE TABLE threads(id,created_at,cwd,model,tokens_used,archived); INSERT INTO threads VALUES ('" + id + "',1767300000,'/project','m',999,1);");
   for (const key of [id, id.replace(/1$/, "2")]) {
     const rows = [{ ...meta, payload: { ...meta.payload, id: key } }, tick("2026-01-04T00:00:00Z", 79)];
     fs.writeFileSync(path.join(archive, "rollout-" + key + ".jsonl.zst"), zlib.zstdCompressSync(rows.map(x => JSON.stringify(x)).join("\n")));
@@ -54,7 +60,7 @@ test("compressed archive, stale .jsonl paths, no orphan or duplicate contributio
   assert.equal(data.sessions.length, 1);
   const skipped = await local(config, { ...opts, state, includeArchive: false });
   assert.equal(summarize(skipped, [], opts).total, 0);
-  execFileSync("sqlite3", [state, "DELETE FROM threads;"]);
+  execute(state, "DELETE FROM threads;");
   assert.equal((await local(config, { ...opts, state })).audit.unindexed, 2);
 });
 
@@ -100,10 +106,10 @@ test("opencode v1/v2 mirror and actual per-message dates", async t => {
   const db = path.join(dir, "db");
   const ts = Date.parse("2026-02-02T16:00Z");
   const value = JSON.stringify({ role: "assistant", tokens: { input: 7, output: 2, reasoning: 1, cache: { read: 6, write: 1 } } });
-  execFileSync("sqlite3", [db, "CREATE TABLE session (id,directory); INSERT INTO session VALUES (1,'/x/proj');" +
+  execute(db, "CREATE TABLE session (id,directory); INSERT INTO session VALUES (1,'/x/proj');" +
     "CREATE TABLE session_v2 AS SELECT * FROM session; CREATE TABLE message(id,session_id,time_created,data);" +
     "INSERT INTO message VALUES (1,1," + ts + ",'" + value + "');" +
-    "CREATE TABLE session_message AS SELECT *, 'assistant' AS type FROM message; INSERT INTO session_message VALUES (2,1," + (ts + 86400000) + ",'" + value + "','assistant');"]);
+    "CREATE TABLE session_message AS SELECT *, 'assistant' AS type FROM message; INSERT INTO session_message VALUES (2,1," + (ts + 86400000) + ",'" + value + "','assistant');");
   config.opencode = { enabled: true, databasePath: db };
   const r = summarize(await local(config), [], opts);
   assert.equal(r.total, 34);
@@ -151,7 +157,7 @@ test("wrapped CLI with isolated home, no private labels in poster and no profile
   const args = ["src/cli.mjs", "wrapped", "--year", "2024", "--timezone", "UTC", "--sessions-dir", dir,
     "--display-name", "PrivateOwner", "--no-account-usage", "--no-claude-code", "--no-opencode", "--no-antigravity", "--output", dir];
   const run = (...flags) => execFileSync(process.execPath, [...args, ...flags],
-    { env: { ...process.env, HOME: dir }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    { env: { HOME: dir, USERPROFILE: dir, PATH: dir, SystemRoot: process.env.SystemRoot }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   assert.equal(JSON.parse(run()).total, 123);
   assert.equal(fs.readFileSync(path.join(dir, "index.html"), "utf8"), "untouched");
   assert.doesNotMatch(fs.readFileSync(path.join(dir, "share.html"), "utf8"), /PrivateOwner|Private<Project>|private-id|2024-02-29/);

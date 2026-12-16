@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { readSqlite } from "../core/sqlite.mjs";
 
 import { readJsonlLines } from "./utils.mjs";
 
@@ -227,9 +227,9 @@ export function collectOpencodeStats(options = {}, { publicProjectPaths }) {
     };
   }
 
-  const sqliteExecutable = options?.sqliteExecutable || "sqlite3";
+  const query = sql => readSqlite(databasePath, sql, { executable: options.sqliteExecutable });
   try {
-    const summaryRows = querySqliteJson(sqliteExecutable, databasePath, `
+    const summaryRows = query(`
       SELECT
         COUNT(*) AS sessions,
         SUM(CASE WHEN (tokens_input + tokens_output + tokens_reasoning + tokens_cache_read + tokens_cache_write) > 0 THEN 1 ELSE 0 END) AS token_sessions,
@@ -248,7 +248,7 @@ export function collectOpencodeStats(options = {}, { publicProjectPaths }) {
     const tokenUsage = normalizeTokenUsage(summary);
     const traceWindow = traceWindowFromMs(summary.start_ms, summary.end_ms);
 
-    const projectRows = querySqliteJson(sqliteExecutable, databasePath, `
+    const projectRows = query(`
       SELECT
         COALESCE(NULLIF(s.directory, ''), p.worktree, '(unknown)') AS project_path,
         COUNT(s.id) AS sessions,
@@ -269,7 +269,7 @@ export function collectOpencodeStats(options = {}, { publicProjectPaths }) {
       public_project_path_included: Boolean(publicProjectPaths)
     }));
 
-    const recordRows = querySqliteJson(sqliteExecutable, databasePath, `
+    const recordRows = query(`
       SELECT
         id,
         COALESCE(NULLIF(directory, ''), '(unknown)') AS project_path,
@@ -523,19 +523,6 @@ function emptyClientStats({ clientId, status, usageSource }) {
     session_records: [],
     usage_source: usageSource
   };
-}
-
-function querySqliteJson(sqliteExecutable, databasePath, query) {
-  const output = execFileSync(sqliteExecutable, ["-json", sqliteUri(databasePath), query], {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-    maxBuffer: 16 * 1024 * 1024
-  }).trim();
-  return output ? JSON.parse(output) : [];
-}
-
-function sqliteUri(databasePath) {
-  return `file:${databasePath.replaceAll("#", "%23").replaceAll("?", "%3F")}?mode=ro`;
 }
 
 function normalizeSqliteError(error) {

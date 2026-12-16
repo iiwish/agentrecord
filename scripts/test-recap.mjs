@@ -197,7 +197,7 @@ function setup(t, defaults=false) {
   const cli = (...args) => JSON.parse(execFileSync(process.execPath, ["src/cli.mjs", ...args,
     "--year", "2026", "--timezone", "UTC", ...(defaults?[]:["--sessions-dir",root]), "--ledger", path.join(dir,"ledger.sqlite"),
     "--no-antigravity", "--no-deepseek", "--no-opencode", "--no-claude-code", "--no-account-usage", "--output", dir],
-    {encoding:"utf8",env:{...process.env,HOME:dir},stdio:["ignore","pipe","pipe"]}));
+    {encoding:"utf8",env:{HOME:dir,USERPROFILE:dir,PATH:dir,SystemRoot:process.env.SystemRoot},stdio:["ignore","pipe","pipe"]}));
   return {dir,root,cli};
 }
 const jsonl = (rows) => rows.map(x=>JSON.stringify(x)).join("\n")+"\n";
@@ -213,8 +213,8 @@ test("signed-out, absent and disabled Codex account queries leave local reports 
   const run=(name,bin,...flags)=>{
     const out=path.join(dir,name);
     const json=execFileSync(process.execPath,[cli,"wrapped","--year","2026","--timezone","UTC",
-      "--locale","zh-CN","--output",out,...flags],{cwd:dir,encoding:"utf8",timeout:8000,
-      env:{HOME:dir,PATH:"/usr/bin:/bin",AGENTRECORD_CODEX_BIN:bin,AGENTRECORD_CODEX_ACCOUNT_USAGE_TIMEOUT_MS:"1300"},
+      "--locale","zh-CN","--output",out,...flags],{cwd:dir,encoding:"utf8",timeout:16000,
+      env:{HOME:dir,USERPROFILE:dir,PATH:dir,SystemRoot:process.env.SystemRoot,AGENTRECORD_CODEX_BIN:bin,AGENTRECORD_CODEX_ACCOUNT_USAGE_TIMEOUT_MS:"3500"},
       stdio:["ignore","pipe","pipe"]});
     const result=JSON.parse(json);
     const report=JSON.parse(fs.readFileSync(path.join(out,"wrapped.json")));

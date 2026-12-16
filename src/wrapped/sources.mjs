@@ -5,6 +5,7 @@ import { createInterface } from "node:readline";
 import zlib from "node:zlib";
 import { decompress } from "fzstd";
 import { collectAntigravity } from "./antigravity.mjs";
+import { readSqlite } from "../core/sqlite.mjs";
 
 function* files(root, match, warnings) {
   if (!root || !fs.existsSync(root)) return;
@@ -44,13 +45,6 @@ async function* rows(file, filter, warnings, malformed = filter === codexTypes ?
   }
 }
 
-function sqlite(file, query) {
-  const out = execFileSync("sqlite3", ["-readonly", "-json", file, query], {
-    encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 * 1024 * 1024
-  });
-  return out ? JSON.parse(out) : [];
-}
-
 const n = x => Number.isSafeInteger(x) && x > 0 ? x : 0;
 
 const codexTypes = /"session_meta"|"turn_context"|"token_count"/;
@@ -61,9 +55,9 @@ async function codex(roots, state, add, warnings, includeArchive, ledger) {
   const indexed = state && fs.existsSync(state);
   if (indexed) {
     try {
-      const edges = sqlite(state, "SELECT name FROM sqlite_master WHERE name='thread_spawn_edges'").length;
+      const edges = readSqlite(state, "SELECT name FROM sqlite_master WHERE name='thread_spawn_edges'").length;
       const children = edges ? "EXISTS(SELECT 1 FROM thread_spawn_edges WHERE child_thread_id=t.id)" : "0";
-      const rows = sqlite(state, "SELECT id, created_at, cwd, model, archived, tokens_used>0 AS used, " + children +
+      const rows = readSqlite(state, "SELECT id, created_at, cwd, model, archived, tokens_used>0 AS used, " + children +
         " AS child FROM threads t");
       for (const row of rows) index.set(row.id, row);
       audit.indexed = index.size;
@@ -192,11 +186,12 @@ function deepseek(root, add, warnings, ledger) {
   }
 }
 
-function opencode(db, add, warnings, ledger) {
+function opencode({ databasePath: db, sqliteExecutable }, add, warnings, ledger) {
   if (!db || !fs.existsSync(db)) return;
   if (ledger && !ledger.changed(db)) return;
   try {
-    const tables = sqlite(db, "SELECT name FROM sqlite_master WHERE type='table'").map(r => r.name);
+    const queryDb = sql => readSqlite(db, sql, { executable: sqliteExecutable });
+    const tables = queryDb("SELECT name FROM sqlite_master WHERE type='table'").map(r => r.name);
     const seen = new Set();
     let supported = false;
     for (const [messages, sessions] of [["session_message", "session_v2"], ["message", "session"]]) {
@@ -206,7 +201,7 @@ function opencode(db, add, warnings, ledger) {
         "json_extract(m.data,'$.tokens') AS usage, json_extract(m.data,'" + (v2 ? "$.model.id" : "$.modelID") + "') AS model " +
         "FROM " + messages + " m LEFT JOIN " + sessions + " s ON m.session_id=s.id " +
         "WHERE " + (v2 ? "m.type" : "json_extract(m.data,'$.role')") + "='assistant'";
-      for (const row of sqlite(db, query)) {
+      for (const row of queryDb(query)) {
         if (seen.has(row.id)) continue;
         const u = JSON.parse(row.usage || "{}") || {};
         const tokens = n(u.total) || n(u.input) + n(u.output) + n(u.reasoning) + n(u.cache?.read) + n(u.cache?.write);
@@ -276,7 +271,7 @@ export async function collectLocal(config, { year, asOf, timezone, state, projec
   let audit, agy;
   if (!ledger?.readOnly) {
     audit = await codex(config.codex.sessionRoots, state, add, warnings, includeArchive, ledger);
-    if (config.opencode.enabled) opencode(config.opencode.databasePath, add, warnings, ledger);
+    if (config.opencode.enabled) opencode(config.opencode, add, warnings, ledger);
     if (config.claudeCode.enabled) await claude(config.claudeCode.projectsDir, add, warnings, ledger);
     if (config.deepseek) deepseek(config.deepseek,add,warnings,ledger);
     if (config.workbuddy) await workbuddy(config.workbuddy,add,warnings,ledger);

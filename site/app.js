@@ -1,5 +1,5 @@
 const el=id=>document.getElementById(id);
-const countEvent=startAnalytics();
+const countEvent=typeof recapPrivacy==="undefined" ? ()=>{} : startAnalytics(recapPrivacy);
 function vinyl(){
   const dark=document.documentElement.dataset.appearance==="dark";
   const ctx=el("vinyl").getContext("2d");

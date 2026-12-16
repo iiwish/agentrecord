@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { validEvent } from "../site/analytics.mjs";
+import { summarizeEvents } from "../archive/events.mjs";
+export { summarizeEvents };
 
 export function query(days) {
   if (!Number.isInteger(days) || days < 1 || days > 90) throw Error("用法：pnpm stats [1-90] [--json]");
@@ -10,8 +11,9 @@ export function query(days) {
     GROUP BY utc_day, event_name, detail, theme ORDER BY utc_day DESC LIMIT 10000 FORMAT JSON`;
 }
 
-function credentials() {
-  let { CLOUDFLARE_ACCOUNT_ID: account, CF_ANALYTICS_TOKEN: token } = process.env;
+export function credentials({ analyticsOnly=true }={}) {
+  let account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  let token = analyticsOnly ? process.env.CF_ANALYTICS_TOKEN : undefined;
   if (!token) {
     // Keep Wrangler's authentication output in memory, including on errors.
     const bin = fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url));
@@ -32,29 +34,6 @@ function credentials() {
   }
   if (!token || !/^[a-f0-9]{32}$/i.test(account)) throw Error("请检查 Cloudflare 账户和只读统计权限。");
   return {account,token};
-}
-
-function totals() {
-  return {page_view:0, qr_visit:0, demo_open:0, copy_ai:0, copy_terminal:0, copy_failed:0, github_click:0, poster_download:0};
-}
-
-export function summarizeEvents(rows) {
-  const total = totals(), daily = {}, appearances = {light:0,dark:0}, copies = {}, downloads = {}, failures = {};
-  for (const {utc_day:day, event_name:event, detail, theme, hits} of rows) {
-    const n = Number(hits);
-    if (!validEvent(event,detail,theme) || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isSafeInteger(n) || n < 0) {
-      throw Error("统计结果不符合官网事件格式。");
-    }
-    daily[day] ??= totals();
-    for (const row of [total, daily[day]]) {
-      row[event] += n;
-      if (event === "page_view" && detail === "poster") row.qr_visit += n;
-    }
-    if (event === "page_view") appearances[theme] += n;
-    const group = {copy_ai:copies, copy_terminal:copies, poster_download:downloads, copy_failed:failures}[event];
-    if (group) group[detail] = (group[detail] ?? 0) + n;
-  }
-  return {total,daily,appearances,copies,downloads,failures};
 }
 
 function print(result) {

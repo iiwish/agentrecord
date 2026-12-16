@@ -1,10 +1,11 @@
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { summarize } from "../src/wrapped/annual.mjs";
 import { glyph } from "../src/wrapped/glyphs.mjs";
 import { instructions, platforms, detectPlatform } from "./instructions.mjs";
-import { startAnalytics, validEvent } from "./analytics.mjs";
+import { analyticsPrivacy, startAnalytics, validEvent } from "./analytics.mjs";
 import { appearance, renderReport, posterInput, matrix, studio, brandIcon, galleryStyles } from "../src/wrapped/render.mjs";
 import { names } from "../src/wrapped/identity.mjs";
 import { brands, clientMarks, iconLicense } from "../src/wrapped/brands.mjs";
@@ -53,7 +54,10 @@ checkDirectory();
 const marks=Object.keys(brands).map(key=>`<label><input type="checkbox" value="${key}">${brandIcon(key)}${brands[key].label}</label>`).join("");
 const lineup=Object.keys(clientMarks)
   .map(key=>`<span>${brandIcon(key)}${clientMarks[key].label}</span>`).join("");
-const home=read("index.html").replace("<!--studio-->",studio(true)).replace("<!--stamps-->",marks)
+const guard=`const recapPrivacy=(${analyticsPrivacy})();`;
+const guardHash=createHash("sha256").update(guard).digest("base64");
+const home=read("index.html").replace("<!--privacy-->",()=>`<script>${guard}</script>`)
+  .replace("<!--studio-->",studio(true)).replace("<!--stamps-->",marks)
   .replace("<!--clients-->",lineup).replace("<!--platforms-->",options)
   .replaceAll("{{version}}",version).replace("{{sync}}",commands.linux.sync)
   .replace(/\{\{icon:([\w-]+)\}\}/g,(_,name)=>glyph(name));
@@ -84,12 +88,14 @@ ${poster}
 ${bindStudio}
 ${read("app.js")}`);
 write("_headers",`/*
-  Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src https://recap.ouvo.ai/_events; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
+  Referrer-Policy: strict-origin
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; script-src 'self' 'sha256-${guardHash}' https://static.cloudflareinsights.com/beacon.min.js/ https://static.cloudflareinsights.com/beacon.min.js; style-src 'self'; connect-src https://recap.ouvo.ai/_events https://recap.ouvo.ai/cdn-cgi/rum https://recap.ouvo.ai/cdn-cgi/rum/; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
 /demo/*
+  Referrer-Policy: no-referrer
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Security-Policy: default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
   X-Robots-Tag: noindex
 `);

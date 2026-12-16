@@ -2,13 +2,16 @@
 <html lang="zh-CN" data-appearance="dark">
 <head>
   <meta charset="utf-8">
+  <!-- Establish a policy before speculative loads can pass the privacy check. -->
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'none'">
+  <!--privacy-->
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI Recap 2026 · 我的 AI 年报 | OUVO</title>
   <meta name="description" content="在自己的电脑上生成一份 AI 年报。看看你和 AI 一起工作的日子、项目、搭档与年度成就。">
   <meta property="og:title" content="我的 AI 年报 · AI Recap 2026">
   <meta property="og:description" content="这一年，你和 AI 做了什么？用一张年度唱片，记录你的 AI 工作节奏。">
   <link rel="stylesheet" href="./app.css?v={{version}}">
-  <script defer src="./app.js?v={{version}}"></script>
+  <script defer src="./app.js?v={{version}}-rum"></script>
 </head>
 <body>
 <header class="wrap">
@@ -85,9 +88,9 @@
     <details><summary>没登录，或只用了一款工具，可以生成吗？</summary><p>可以。有一款支持的工具留下了当年的有效 Token 记录就够了。首页指令只统计本机记录，含仍在本机的 Codex 归档，不查询账户，也不导入账单。日志缺失的日期不做估算。</p></details>
     <details><summary>年报存在哪里？哪些内容可以分享？</summary><p>默认指令将年报写入用户主目录下的 <code>.agentrecord/recaps/2026-local</code>。wrapped.html 和 wrapped.json 可能包含项目名、使用时间或私人信息，请勿公开。分享前只选你确认过的海报。所有二维码使用相同的官网链接，<code>?from=poster</code> 只表示来自海报。</p></details>
     <details id="statistics"><summary>官网会统计什么？</summary>
-      <p>仅统计首页访问、海报回流、示例和 GitHub 点击、指令复制结果和官网海报下载操作。按外观、指令环境或海报类型汇总，不设置用户编号，不保存 IP、完整网址、剪贴板内容或导入文件。CLI 和私人年报没有埋点。</p>
+      <p>Cloudflare Web Analytics 衡量首页访问、来源和加载性能。我们另按外观、指令环境或海报类型统计首页浏览、海报回流、示例和 GitHub 点击、复制结果和下载操作。长期归档仅保留每日汇总，不设置用户编号，不包含指令内容、剪贴板或导入的年报。示例年报、CLI 和私人年报没有埋点。</p>
       <label class="account"><input id="usage-stats" type="checkbox" autocomplete="off">允许此浏览器发送匿名统计</label>
-      <small>尊重浏览器的“不跟踪”和全局隐私控制设置。</small>
+      <small>尊重浏览器的“不跟踪”和全局隐私控制设置。关闭后停止发送，重新开启时访问与性能统计从下次加载生效。</small>
     </details>
     <details><summary>账户日用量和订阅费用怎么算？</summary><p>可以在<a href="#make" data-preview="agent" aria-haspopup="dialog">预览指令</a>中选用已登录的 Codex 账户日汇总，结果另存到 <code>2026-account</code>。同一天不与本地记录重复相加。订阅费用和剩余额度不换算成 Token。</p></details>
     <details><summary>如何长期保存用量？</summary><p>在本机运行 <code id="sync">{{sync}}</code> 可将本地统计增量写入账本。用 <code>wrapped --from-ledger</code> 回放。删除源日志不会自动清除旧统计。</p></details>

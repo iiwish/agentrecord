@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { summarize } from "../src/wrapped/annual.mjs";
 import { renderShare, renderReport, matrix } from "../src/wrapped/render.mjs";
 import worker from "../site/worker.mjs";
-import { validEvent, startAnalytics } from "../site/analytics.mjs";
+import { analyticsPrivacy, validEvent, startAnalytics } from "../site/analytics.mjs";
 import { query, summarizeEvents } from "./stats.mjs";
 
 const origin = "https://recap.ouvo.ai";
@@ -56,16 +56,41 @@ test("content length may be absent but the byte limit still applies across chunk
   assert.equal(writes,1);
 });
 
+test("only safe public landing URLs may run the zone's Web Analytics beacon",()=>{
+  const guard = new Function("document","window","navigator","localStorage","location",
+    `return (${analyticsPrivacy})();`);
+  const check = ({url=origin+"/",referrer="",disabled=false,prefs={}}={})=>{
+    const policies=[];
+    const doc={referrer,head:{append:p=>policies.push(p)},getElementById:()=>policies[0],createElement:()=>({})};
+    const policy=guard(doc,{},prefs,{getItem:()=>disabled?"1":null},new URL(url));
+    const blocked=!!policies.length;
+    policy.blockBeacon();
+    assert.equal(policies.length,1);
+    assert.equal(policies[0].httpEquiv,"Content-Security-Policy");
+    assert.equal(policies[0].content,"script-src 'self'; connect-src https://recap.ouvo.ai/_events");
+    return blocked;
+  };
+  assert.equal(check(),false);
+  assert.equal(check({url:origin+"/?from=poster",referrer:"https://example.org/"}),false);
+  for(const conditions of [{url:origin+"/demo/"},{url:origin+"/?from=poster&extra=x"},
+    {url:origin+"/#private"},{url:"http://localhost/"},{referrer:"https://example.org/private"},
+    {disabled:true},{prefs:{doNotTrack:"1"}},{prefs:{globalPrivacyControl:true}}]){
+    assert.equal(check(conditions),true);
+  }
+});
+
 test("homepage counts one visible navigation, ignores reload attribution and honors opt-out", async()=>{
   function visit({host=origin,nav="navigate",prefs={},disabled=false}={}) {
     const calls=[], listeners={}, box={};
     const doc={visibilityState:"hidden",documentElement:{dataset:{appearance:"dark"}},
-      getElementById:()=>box,addEventListener:(name,f)=>{listeners[name]=f;},removeEventListener:name=>{delete listeners[name];}};
+      createElement:()=>({}),head:{append:policy=>{doc.policy=policy;}},
+      getElementById:id=>id==="usage-stats"?box:doc.policy,addEventListener:(name,f)=>{listeners[name]=f;},removeEventListener:name=>{delete listeners[name];}};
     const start = new Function("document","window","navigator","localStorage","location","performance","fetch",
-      `${validEvent}; return (${startAnalytics})();`);
+      `${validEvent}; return (${startAnalytics})((${analyticsPrivacy})());`);
     const count=start(doc,{},prefs,{getItem:()=>disabled?"1":null},{origin:host,search:"?from=poster&private=value"},
       {getEntriesByType:()=>[{type:nav}]},(url,options)=>{calls.push([url,options]);return Promise.reject(Error("offline"));});
     assert.equal(calls.length,0);
+    assert.match(doc.policy.content,/script-src 'self'; connect-src https:\/\/recap\.ouvo\.ai\/_events$/);
     doc.visibilityState="visible";
     listeners.visibilitychange();
     assert.equal(listeners.visibilitychange,undefined);

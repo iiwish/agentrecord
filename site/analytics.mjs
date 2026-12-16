@@ -13,16 +13,37 @@ export function validEvent(event, detail, theme) {
   }
 }
 
-// Embedded only by site/build.mjs. Neither the CLI nor offline reports import this code.
-export function startAnalytics() {
-  const control = document.getElementById("usage-stats");
+// Runs in the head before Cloudflare's automatic module. A second CSP can only
+// tighten the HTTP policy, including for beacons sent when the page is hidden.
+export function analyticsPrivacy() {
   const key = "agentrecord.recap.stats-disabled";
   const privateMode = navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1";
   let optedOut = false;
   try { optedOut = localStorage.getItem(key) === "1"; } catch {}
+  function blockBeacon() {
+    if (document.getElementById("recap-no-rum")) return;
+    const policy = document.createElement("meta");
+    policy.id = "recap-no-rum";
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "script-src 'self'; connect-src https://recap.ouvo.ai/_events";
+    document.head.append(policy);
+  }
+  // Do not pass arbitrary landing URLs or detailed referrers to the RUM script.
+  const safeLocation = location.origin === "https://recap.ouvo.ai" && location.pathname === "/" &&
+    ["", "?from=poster"].includes(location.search) &&
+    ["", "#make", "#posters", "#privacy", "#statistics"].includes(location.hash);
+  const safeReferrer = !document.referrer || /^https?:\/\/[^/?#@]+\/$/.test(document.referrer);
+  if (privateMode || optedOut || !safeLocation || !safeReferrer) blockBeacon();
+  return {key,privateMode,optedOut,blockBeacon};
+}
+
+// Embedded only by site/build.mjs. Neither the CLI nor offline reports import this code.
+export function startAnalytics({key,privateMode,optedOut,blockBeacon}) {
+  const control = document.getElementById("usage-stats");
   control.disabled = privateMode;
   control.checked = !privateMode && !optedOut;
   control.onchange = () => {
+    if (!control.checked) blockBeacon();
     try {
       if (control.checked) localStorage.removeItem(key);
       else localStorage.setItem(key, "1");

@@ -45,7 +45,7 @@ An existing ledger without a WorkBuddy setting accepts the default WorkBuddy sou
 
 The private report defaults to dark. Its light/dark switch redraws charts and previews in place, and PNG downloads match the selected appearance. The browser stores only the preference (`agentrecord.recap.appearance`). With storage blocked, switching still works until reload. Appearance is independent of the CLI poster selector.
 
-The gallery presents up to three full-color previews: annual recap, tool rankings and provider usage. Open any poster to inspect its caption, browse adjacent posters or download a PNG. The annual brand switch only changes the annual preview and its downloads. Each QR encodes only `https://recap.ouvo.ai/`. Offline marks use [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT; license included in the generated assets).
+The gallery presents up to three full-color previews: annual recap, tool rankings and provider usage. Open any poster to inspect its caption, browse adjacent posters or download a PNG. The annual brand switch only changes the annual preview and its downloads. Each QR encodes only `https://recap.ouvo.ai/?from=poster`. This shared source label is the same for every user, year and poster. Captions use the untagged address. Visits are counted on the public homepage only, subject to [privacy preferences](https://recap.ouvo.ai/#statistics). Offline marks use [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT; license included in the generated assets).
 
 `--theme` selects the standalone `share.html` and optional `wrapped.png` export.
 

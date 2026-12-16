@@ -251,7 +251,7 @@ export function poster(canvas, info, draw, theme, qr, describe, icons) {
   code();
 }
 
-export function bindStudio(info,qr,theme,draw,paint,describe,icons) {
+export function bindStudio(info,qr,theme,draw,paint,describe,icons,onDownload) {
   const root=document.getElementById("studio");
   const dialog=root.querySelector("dialog");
   const toggle=root.querySelector("[data-brands]");
@@ -303,6 +303,7 @@ export function bindStudio(info,qr,theme,draw,paint,describe,icons) {
       link.download="AI-Recap-"+info.year+"-"+current(card)+".png";
       link.href=canvas(card).toDataURL("image/png");
       link.click();
+      onDownload?.(card.dataset.card);
     };
     container.querySelector("[data-copy]").onclick=async()=>{
       const card=getCard();

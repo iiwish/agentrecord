@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id);
+const countEvent=startAnalytics();
 function vinyl(){
   const dark=document.documentElement.dataset.appearance==="dark";
   const ctx=el("vinyl").getContext("2d");
@@ -56,15 +57,18 @@ dialog.onclick=e=>{
 };
 async function copy(quick){
   const id=++request;
+  const action=quick?"agent":mode, targetPlatform=platform.value;
   const result=el(quick?"quick-status":"result");
   result.textContent="";
   try{
     await navigator.clipboard.writeText(quick?selected().local.agent:promptBox.value);
+    countEvent(action==="agent"?"copy_ai":"copy_terminal",targetPlatform);
     if(id!==request)return;
     result.textContent=quick?"已复制，请粘贴到本机的 Codex 或 Claude Code。":
       mode==="agent"?"已复制 AI 指令":"已复制终端命令";
     setTimeout(()=>{if(id===request)result.textContent="";},4800);
   }catch{
+    countEvent("copy_failed",action);
     if(id!==request)return;
     if(quick)preview("agent");
     promptBox.focus();
@@ -111,7 +115,8 @@ function show(info){
   const preview=(brandIds,count,branded)=>{
     el("stamp-count").textContent=brandIds.length+" / "+markChoices.length;
     const theme=brandIds.length && branded ? "mix" : "annual";
-    bindStudio({...info,brandIds,services:count},matrix,theme,record,poster,story,icons);
+    bindStudio({...info,brandIds,services:count},matrix,theme,record,poster,story,icons,
+      card=>countEvent("poster_download",card));
   };
   for(const choice of markChoices){
     choice.checked=info.brandIds.includes(choice.value);

@@ -39,13 +39,13 @@ It is **not** a hiring score, a competitive leaderboard, an arbitrary certificat
 [AI Recap](https://recap.ouvo.ai/) · [Synthetic example](https://recap.ouvo.ai/demo/)
 
 ```bash
-npx -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+npx -y @iiwish/agentrecord@0.3.2 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
 For Windows PowerShell:
 
 ```powershell
-npx.cmd -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+npx.cmd -y @iiwish/agentrecord@0.3.2 wrapped --year 2026 --locale en-US --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
 Use Node.js 24+ for the built-in SQLite engine. The first command works in macOS, Linux and WSL shells. Windows and WSL have separate homes; run the command where your tools store their sessions. `agentrecord doctor` reports the environment and default locations. If a browser is unavailable, open `wrapped.html` in the output directory manually.
@@ -57,7 +57,7 @@ pnpm install --frozen-lockfile
 node src/cli.mjs wrapped --year 2026 --locale en-US --png --open
 ```
 
-Explore your year, achievements and work type based on Codex, Claude Code, opencode, Antigravity, DeepSeek Harness and WorkBuddy. Keep `wrapped.html` and `wrapped.json` private. Share only `share.html` or `wrapped.png`. PNG export uses local Chrome or the download button in the private report. The QR code opens the homepage only.
+Explore your year, achievements and work type based on Codex, Claude Code, opencode, Antigravity, DeepSeek Harness and WorkBuddy. Keep `wrapped.html` and `wrapped.json` private. Share only `share.html` or `wrapped.png`. PNG export uses local Chrome or the download button in the private report. Every poster QR uses `https://recap.ouvo.ai/?from=poster`, with no personal or report ID. The CLI and offline reports have no telemetry. The homepage counts anonymous actions; [turn off statistics](https://recap.ouvo.ai/#statistics) in its FAQ.
 
 The overview compares monthly tokens, active days and tool mix. The poster gallery shows an annual recap, tool rankings and provider readings when available. Preview, copy a caption or download each PNG independently. The recap hides service brands by default. For standalone exports, choose `--theme annual` (default), `tracks`, `mix` (branded recap) or `meters` (provider readings). Monetary amounts appear only in private HTML; service names are included in private JSON. See [poster options](docs/wrapped.md#posters).
 

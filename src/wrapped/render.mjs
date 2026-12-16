@@ -42,7 +42,8 @@ const canvas = `<canvas id="poster" role="img" width="1080" height="1440" aria-l
 // CLI exports include single-topic posters not shown in the gallery.
 const themes = new Set(["annual","tracks","meters","mix","identity","passport","anonymous","duo","tools","streak","peak","tokens"]);
 const shortPeak = (r,zh) => compact(r.peak?.tokens||0,zh);
-const qr = QRCode.create("https://recap.ouvo.ai/", {errorCorrectionLevel:"M"}).modules;
+// One shared destination for every poster. No report, user or tool identifiers.
+const qr = QRCode.create("https://recap.ouvo.ai/?from=poster", {errorCorrectionLevel:"M"}).modules;
 export const matrix = Array.from({length:qr.size},(_,i)=>qr.data.slice(i*qr.size,(i+1)*qr.size).join(""));
 export function studio(zh) {
   const t=(cn,en)=>zh?cn:en;

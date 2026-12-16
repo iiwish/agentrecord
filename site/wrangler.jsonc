@@ -1,8 +1,11 @@
 {
   "name": "ouvo-ai-recap",
+  "main": "worker.mjs",
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "ouvo_recap_events" }],
+  "observability": { "enabled": false },
   "compatibility_date": "2026-10-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "../site-dist", "html_handling": "auto-trailing-slash" },
+  "assets": { "directory": "../site-dist", "html_handling": "auto-trailing-slash", "run_worker_first": ["/_events"] },
   "routes": [{ "pattern": "recap.ouvo.ai", "custom_domain": true }]
 }

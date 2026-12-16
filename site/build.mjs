@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { summarize } from "../src/wrapped/annual.mjs";
 import { glyph } from "../src/wrapped/glyphs.mjs";
 import { instructions, platforms, detectPlatform } from "./instructions.mjs";
+import { startAnalytics, validEvent } from "./analytics.mjs";
 import { appearance, renderReport, posterInput, matrix, studio, brandIcon, galleryStyles } from "../src/wrapped/render.mjs";
 import { names } from "../src/wrapped/identity.mjs";
 import { brands, clientMarks, iconLicense } from "../src/wrapped/brands.mjs";
@@ -71,6 +72,8 @@ const values=${JSON.stringify(demo.days.map(d=>d.tokens))};
 const matrix=${JSON.stringify(matrix)};
 const instructions=${JSON.stringify(commands)};
 ${detectPlatform}
+${validEvent}
+${startAnalytics}
 (${appearance})();
 ${topPair}
 ${clientTracks}
@@ -85,7 +88,7 @@ write("_headers",`/*
   X-Content-Type-Options: nosniff
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /
-  Content-Security-Policy: default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data:; script-src 'self'; style-src 'self'; connect-src https://recap.ouvo.ai/_events; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
 /demo/*
   Content-Security-Policy: default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'
   X-Robots-Tag: noindex

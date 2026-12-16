@@ -39,13 +39,13 @@
 [AI Recap 官网](https://recap.ouvo.ai/) · [示例年报](https://recap.ouvo.ai/demo/)
 
 ```bash
-npx -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+npx -y @iiwish/agentrecord@0.3.2 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
 Windows PowerShell 请使用：
 
 ```powershell
-npx.cmd -y @iiwish/agentrecord@0.3.1 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
+npx.cmd -y @iiwish/agentrecord@0.3.2 wrapped --year 2026 --locale zh-CN --no-account-usage --output "~/.agentrecord/recaps/2026-local" --open
 ```
 
 年报推荐 Node.js 24+，使用内置 SQLite，无需单独安装 sqlite3。macOS、Linux 和 WSL 使用第一条命令。Windows 与 WSL 的主目录分开统计，请在实际使用 AI 工具的环境内运行。`agentrecord doctor` 显示运行环境与默认数据源。若浏览器未自动打开，可手动打开输出目录中的 `wrapped.html`。
@@ -57,7 +57,7 @@ pnpm install --frozen-lockfile
 node src/cli.mjs wrapped --year 2026 --locale zh-CN --png --open
 ```
 
-年报按自然年统计 Codex、Claude Code、opencode、Antigravity、DeepSeek Harness 和 WorkBuddy。总览可切换月度 Token 用量、活跃天数与工具分布；年度热力图、工具占比和季度用量按同一份记录生成。`wrapped.html` 和 `wrapped.json` 仅供私人查看。只分享预览过的 `share.html` 或 `wrapped.png`，二维码只打开官网。`--png` 需要本机 Chrome，也可直接在私人报告里下载海报。
+年报按自然年统计 Codex、Claude Code、opencode、Antigravity、DeepSeek Harness 和 WorkBuddy。总览可切换月度 Token 用量、活跃天数与工具分布；年度热力图、工具占比和季度用量按同一份记录生成。`wrapped.html` 和 `wrapped.json` 仅供私人查看。只分享预览过的 `share.html` 或 `wrapped.png`，二维码统一指向 `https://recap.ouvo.ai/?from=poster`，不含用户或年报编号。CLI 和离线年报无埋点。官网首页仅统计匿名操作，可在[常见问题](https://recap.ouvo.ai/#statistics)中关闭。`--png` 需要本机 Chrome，也可直接在私人报告里下载海报。
 
 海报区并排展示年度回顾、工具排行和有数据的平台用量。每张都可以放大预览、复制文案或下载 PNG。年度回顾默认不显示服务品牌。独立导出使用 `--theme annual`（默认）、`tracks`（工具排行）、`mix`（含品牌的年度回顾）或 `meters`（平台读数及统计周期）。金额仅出现在私人 HTML，服务名会进入私人 JSON。详见[海报选项](docs/wrapped.md#posters)。
 

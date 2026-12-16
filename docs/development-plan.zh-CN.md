@@ -13,7 +13,7 @@ AgentRecord 应该先做 npm CLI，而不是先做 Web 产品。
 
 ## 第一阶段目标
 
-把 `/Users/iiwish/self/runmark-profile` 的可用原型迁移成 `agentrecord` 包。
+本地画像生成器位于 `src/build/`，通过 `agentrecord` 命令调用。
 
 优先级：
 

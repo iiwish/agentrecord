@@ -1,11 +1,30 @@
 node_modules/
 dist/
+site-dist/
+.wrangler/
+*.tgz
 coverage/
 .DS_Store
 
 .env
 .env.*
 !.env.example
+.npmrc
+
+# Local settings, input exports and private reports (including custom output paths).
+agentrecord.config.json
+*.jsonl
+*.jsonl.zst
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+billing*.json
+*-billing.json
+wrapped.json
+wrapped.html
+wrapped.png
+share.html
 
 npm-debug.log*
 yarn-debug.log*

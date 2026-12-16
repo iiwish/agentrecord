@@ -85,11 +85,15 @@ function callCodexAppServer({ executable, timeoutMs }) {
     };
 
     child.on("error", (error) => finish(error));
-    child.on("exit", (code) => {
-      if (!settled && code !== 0) finish(new Error(`app_server_exit_${code}`));
+    // An unavailable CLI can close its pipes before initialization completes.
+    child.stdin.on("error", (error) => finish(error));
+    child.stdout.on("error", (error) => finish(error));
+    child.on("close", (code) => {
+      if (!settled) finish(new Error(`app_server_exit_${code}`));
     });
 
     child.stdout.on("data", (chunk) => {
+      if (settled) return;
       buffer += chunk.toString("utf8");
       let newlineIndex;
       while ((newlineIndex = buffer.indexOf("\n")) !== -1) {
@@ -114,6 +118,7 @@ function callCodexAppServer({ executable, timeoutMs }) {
         }
 
         if (key === "initialize") {
+          if (message.error) return finish(new Error("initialization_failed"));
           notify("initialized");
           send("account/read", {}, "account");
           send("account/usage/read", undefined, "usage");

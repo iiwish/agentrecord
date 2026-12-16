@@ -28,7 +28,7 @@ AgentRecord 的报告不是普通 dashboard，也不是 AI 简历。
 
 ```text
 AGENTRECORD
-Owner: iiwish
+Owner: Demo
 Share Card Type: 代码判官
 Punchline: 口说无凭，把你和 AI 协作的证据链呈上来。
 Tags: #代码洁癖 #证据链闭环 #零信任玩家

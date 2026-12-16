@@ -7,8 +7,8 @@
 [![npm version](https://img.shields.io/npm/v/@iiwish/agentrecord.svg?style=flat-square&color=33b3ae)](https://www.npmjs.com/package/@iiwish/agentrecord)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square&color=8A2BE2)](LICENSE)
 [![Node version](https://img.shields.io/badge/Node->=20-brightgreen.svg?style=flat-square)](package.json)
-[![Privacy](https://img.shields.io/badge/Privacy-Local--First%20%7C%20Zero--Leakage-success?style=flat-square&color=10B981)](#隐私边界与信任原则-privacy-by-design)
-[![State](https://img.shields.io/badge/State-v0.1%20Baseline-orange?style=flat-square)](#当前状态)
+[![Privacy](https://img.shields.io/badge/Privacy-Local--First-success?style=flat-square&color=10B981)](#隐私边界与信任原则-privacy-by-design)
+[AI Recap 官网](https://recap.ouvo.ai/) · [查看示例年报](https://recap.ouvo.ai/demo/)
 
 [简体中文](./README.zh-CN.md) | [English](./README.md)
 
@@ -27,12 +27,37 @@
 ## 🖼 预览
 
 <p align="center">
-  <img src="./docs/assets/agentrecord-card-preview.png" alt="AgentRecord 生成的 AI 工作画像预览" width="860">
+  <a href="https://recap.ouvo.ai/demo/"><img src="./docs/assets/agentrecord-card-preview.png" alt="AI Recap 虚构数据年报预览" width="860"></a>
 </p>
 
-<p align="center"><em>截图由本地脱敏聚合信号生成。公开产物不包含原始对话、私有路径或密钥。</em></p>
+<p align="center"><em>年报示例使用虚构数据，不含个人会话或账单。</em></p>
 
 ---
+
+## 年度工作报告 / Wrapped
+
+[AI Recap 官网](https://recap.ouvo.ai/) · [示例年报](https://recap.ouvo.ai/demo/)
+
+```bash
+npx -y @iiwish/agentrecord@0.3.0 wrapped --year 2026 --locale zh-CN --no-account-usage --output ~/.agentrecord/recaps/2026-local --open
+```
+
+在仓库中使用 Node.js 24、SQLite CLI 和 pnpm：
+
+```bash
+pnpm install --frozen-lockfile
+node src/cli.mjs wrapped --year 2026 --locale zh-CN --png --open
+```
+
+年报按自然年统计 Codex、Claude Code、opencode、Antigravity、DeepSeek Harness 和 WorkBuddy。总览可切换月度 Token 用量、活跃天数与工具分布；年度热力图、工具占比和季度用量按同一份记录生成。`wrapped.html` 和 `wrapped.json` 仅供私人查看。只分享预览过的 `share.html` 或 `wrapped.png`，二维码只打开官网。`--png` 需要本机 Chrome，也可直接在私人报告里下载海报。
+
+海报区并排展示年度回顾、工具排行和有数据的平台用量。每张都可以放大预览、复制文案或下载 PNG。年度回顾默认不显示服务品牌。独立导出使用 `--theme annual`（默认）、`tracks`（工具排行）、`mix`（含品牌的年度回顾）或 `meters`（平台读数及统计周期）。金额仅出现在私人 HTML，服务名会进入私人 JSON。详见[海报选项](docs/wrapped.md#posters)。
+
+`sync --year 2026` 主动创建本地增量账本，`wrapped --year 2026 --from-ledger` 离线回放。账本默认保留已删除源文件的匿名记录，不自动安装后台任务。`--billing <file>` 只在私人年报展示独立的账单对照，参见 [recap-usage](skills/recap-usage/SKILL.md)。
+
+年报默认使用暗色，页头可切换亮色。图表、预览和年报内下载的海报跟随外观。浏览器允许时只在本机保存外观偏好。
+
+生成年报无需登录。当年有任一受支持工具的有效本地 Token 记录即可生成。`wrapped --no-account-usage` 跳过 Codex 账户查询；不传 `--billing` 时不导入消费和平台数据。默认包含 Codex 归档和压缩记录。账户查询不可用时回退到本地记录，历史覆盖可能较少。有账户日汇总时，沿用原始日期，另列最近的本地用量，不把两个来源相加。`--no-archive` 排除 Codex 归档并禁用账户汇总。详情见[统计与隐私规则](docs/wrapped.md)。
 
 ## 🚀 快速上手
 

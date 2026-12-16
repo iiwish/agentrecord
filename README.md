@@ -7,8 +7,8 @@
 [![npm version](https://img.shields.io/npm/v/@iiwish/agentrecord.svg?style=flat-square&color=33b3ae)](https://www.npmjs.com/package/@iiwish/agentrecord)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square&color=8A2BE2)](LICENSE)
 [![Node version](https://img.shields.io/badge/Node->=20-brightgreen.svg?style=flat-square)](package.json)
-[![Privacy](https://img.shields.io/badge/Privacy-Local--First%20%7C%20Zero--Leakage-success?style=flat-square&color=10B981)](#privacy-and-trust-by-design)
-[![State](https://img.shields.io/badge/State-v0.1%20Baseline-orange?style=flat-square)](#status)
+[![Privacy](https://img.shields.io/badge/Privacy-Local--First-success?style=flat-square&color=10B981)](#privacy-and-trust-by-design)
+[AI Recap](https://recap.ouvo.ai/) · [Explore the demo](https://recap.ouvo.ai/demo/)
 
 [简体中文](./README.zh-CN.md) | [English](./README.md)
 
@@ -27,12 +27,37 @@ It is **not** a hiring score, a competitive leaderboard, an arbitrary certificat
 ## 🖼 Preview
 
 <p align="center">
-  <img src="./docs/assets/agentrecord-card-preview.png" alt="AgentRecord generated AI work profile preview" width="860">
+  <a href="https://recap.ouvo.ai/demo/"><img src="./docs/assets/agentrecord-card-preview.png" alt="AI Recap annual report with fictional data" width="860"></a>
 </p>
 
-<p align="center"><em>Generated locally from redacted aggregate signals. Raw conversations, private paths, and secrets are not included in the public artifact.</em></p>
+<p align="center"><em>The demo uses fictional data, not personal sessions or bills.</em></p>
 
 ---
+
+## Year in Review / Wrapped
+
+[AI Recap](https://recap.ouvo.ai/) · [Synthetic example](https://recap.ouvo.ai/demo/)
+
+```bash
+npx -y @iiwish/agentrecord@0.3.0 wrapped --year 2026 --locale en-US --no-account-usage --output ~/.agentrecord/recaps/2026-local --open
+```
+
+From a checkout, with Node.js 24, SQLite CLI and pnpm:
+
+```bash
+pnpm install --frozen-lockfile
+node src/cli.mjs wrapped --year 2026 --locale en-US --png --open
+```
+
+Explore your year, achievements and work type based on Codex, Claude Code, opencode, Antigravity, DeepSeek Harness and WorkBuddy. Keep `wrapped.html` and `wrapped.json` private. Share only `share.html` or `wrapped.png`. PNG export uses local Chrome or the download button in the private report. The QR code opens the homepage only.
+
+The overview compares monthly tokens, active days and tool mix. The poster gallery shows an annual recap, tool rankings and provider readings when available. Preview, copy a caption or download each PNG independently. The recap hides service brands by default. For standalone exports, choose `--theme annual` (default), `tracks`, `mix` (branded recap) or `meters` (provider readings). Monetary amounts appear only in private HTML; service names are included in private JSON. See [poster options](docs/wrapped.md#posters).
+
+Use `sync --year 2026` to opt into a persistent local ledger and `wrapped --year 2026 --from-ledger` for offline replay. Deleted source history is retained as pseudonymous usage until pruned. See [recap-usage](skills/recap-usage/SKILL.md) for private billing comparisons.
+
+The report opens in dark mode by default. The header switches between dark and light for the report, previews and in-report PNG downloads. Only the display preference is saved in browser storage when available.
+
+No login is required. At least one supported tool must have dated token usage for the year when running locally. Use `wrapped --no-account-usage` to skip account lookup and omit `--billing` to exclude provider data. Codex includes archived and compressed files by default. Account days take precedence over local deltas without adding the two totals. When lookup is unavailable, local records may cover less history. For local Codex data excluding archives, use `--no-archive`. See [coverage and privacy](docs/wrapped.md).
 
 ## 🚀 Quickstart
 

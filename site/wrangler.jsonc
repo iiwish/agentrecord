@@ -1,0 +1,8 @@
+{
+  "name": "ouvo-ai-recap",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../site-dist", "html_handling": "auto-trailing-slash" },
+  "routes": [{ "pattern": "recap.ouvo.ai", "custom_domain": true }]
+}

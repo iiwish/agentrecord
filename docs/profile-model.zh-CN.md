@@ -38,8 +38,8 @@ AgentRecord 的画像模型要服务三个场景：
 
 ```json
 {
-  "owner": "iiwish",
-  "owner_display_name": "iiwish"
+  "owner": "demo",
+  "owner_display_name": "Demo"
 }
 ```
 

@@ -19,7 +19,7 @@
 
 当前产品边界：
 
-- npm 当前发布线为 `0.0.x`，license 为 `MIT`。
+- npm 发布版本以 `package.json` 为准，license 为 `MIT`。
 - npm package name 为 `@iiwish/agentrecord`，unscoped `agentrecord` 被 npm 判定与既有包名过近。
 - npm package binary 为 `agentrecord`，入口为 `src/cli.mjs`。
 - `index.html` 是第一产品产物，是可本地打开、可静态分享的单文件 AI work identity share card。
@@ -37,7 +37,7 @@
 
 - `npm run check`
 - `node src/cli.mjs build --config ./agentrecord.config.json`
-- `node src/cli.mjs build --config ./agentrecord.config.json --display-name "iiwish" --no-account-usage`
+- `node src/cli.mjs build --config ./agentrecord.config.json --display-name "Demo" --no-account-usage`
 - `node src/cli.mjs validate --config ./agentrecord.config.json`
 - `node src/cli.mjs build --config ./examples/basic/agentrecord.config.example.json --output /tmp/agentrecord-example-profile --no-account-usage`
 - `node src/cli.mjs validate --config ./examples/basic/agentrecord.config.example.json --output /tmp/agentrecord-example-profile`
@@ -53,7 +53,7 @@
 
 已完成：
 
-- 创建 `/Users/iiwish/self/agentrecord`。
+- 创建项目根目录 `agentrecord/`。
 - 创建 npm package skeleton。
 - 创建 `agentrecord` binary。
 - 创建初始文档。

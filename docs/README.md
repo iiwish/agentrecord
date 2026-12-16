@@ -19,9 +19,9 @@
 
 ## 当前核心判断
 
-AgentRecord 应先做本地 npm CLI，而不是先做招聘评分产品或托管 Web 产品。
+AgentRecord 以本地 npm CLI 生成 AI 工作画像与年报。静态官网提供示例、命令和本地海报制作，不保管用户报告。
 
-第一阶段目标是把 `/Users/iiwish/self/runmark-profile` 的可用原型迁移为 `agentrecord` 包，跑通 Codex 本地数据、opencode 聚合元数据和 Claude Code 项目会话元数据，生成用户自己的 AI 工作画像和可分享报告。
+年度报告支持 Codex、opencode、Claude Code、Antigravity、DeepSeek Harness 和 WorkBuddy。数据覆盖、增量账本、账单和分享规则见 [Wrapped](wrapped.md)。
 
 ## 项目边界
 
@@ -34,7 +34,8 @@ AgentRecord 应先做本地 npm CLI，而不是先做招聘评分产品或托管
 ## 常用命令
 
 ```bash
-cd /Users/iiwish/self/agentrecord
+pnpm install --frozen-lockfile
+pnpm run test:wrapped
 npm run check
 npm run pack:dry
 node src/cli.mjs doctor
@@ -43,7 +44,7 @@ node src/cli.mjs doctor
 ## 相关原型
 
 ```text
-/Users/iiwish/self/runmark-profile
+../runmark-profile
 ```
 
 原型里已有可迁移能力：
@@ -54,5 +55,4 @@ node src/cli.mjs doctor
 - `locales/en-US.json`
 - `locales/zh-CN.json`
 - `references/evidence-rules.json`
-- `references/evidence-rules.iiwish.json`
-- `profiles/iiwish/*` 生成样例
+- `profiles/<owner>/*` 生成样例

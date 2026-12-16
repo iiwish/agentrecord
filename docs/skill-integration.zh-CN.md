@@ -78,20 +78,20 @@ job-agent
 ```bash
 agentrecord doctor
 agentrecord scan
-agentrecord build --owner iiwish --invocation-locale zh-CN
-agentrecord validate --owner iiwish
+agentrecord build --owner demo --invocation-locale zh-CN
+agentrecord validate --owner demo
 ```
 
 如果用户明确要求招聘视图：
 
 ```bash
-agentrecord build --owner iiwish --audiences self,share,hiring
+agentrecord build --owner demo --audiences self,share,hiring
 ```
 
 如果用户明确要求给求职 Agent 使用：
 
 ```bash
-agentrecord build --owner iiwish --audiences self,share,agent-context
+agentrecord build --owner demo --audiences self,share,agent-context
 ```
 
 ## Skill 输出口径

@@ -1,51 +1,22 @@
 # 新会话上下文
 
-## 当前状态
+## 项目入口
 
-项目路径：
+- GitHub：[iiwish/agentrecord](https://github.com/iiwish/agentrecord)，许可证为 MIT。
+- npm 包名为 `@iiwish/agentrecord`，命令为 `agentrecord`。
+- `src/cli.mjs` 分发命令，`src/build/` 生成工作画像，`src/wrapped/` 汇总年度用量。
+- `site/` 是 [AI Recap](https://recap.ouvo.ai/) 的静态站点源码，示例仅使用构建时生成的虚构数据。
 
-```text
-/Users/iiwish/self/agentrecord
-```
-
-当前是 npm CLI 骨架阶段，尚未发布 npm，尚未迁移原型生成器。
-
-已存在：
-
-- `package.json`
-- `src/cli.mjs`
-- `README.md`
-- `ROADMAP.md`
-- `docs/`
-
-已验证：
+在仓库根目录使用 Node.js 24、sqlite3 和 pnpm：
 
 ```bash
-npm run check
-npm run pack:dry
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm run test:wrapped
+pnpm run build:site
 ```
 
-## 项目来源
-
-项目从 `runmark-profile` 原型演进而来。
-
-原型路径：
-
-```text
-/Users/iiwish/self/runmark-profile
-```
-
-原型已经跑通过用户真实数据，具备：
-
-- Codex 本地 session 聚合。
-- Codex memory/evidence rules。
-- 增量执行。
-- profile JSON/Markdown/HTML 输出。
-- 中英文 locale。
-- 隐私校验。
-- optional hiring/job-agent artifact。
-
-AgentRecord 的新方向是把这些能力产品化为 npm CLI，并把 skill 变成薄封装。
+本机配置由 `agentrecord init` 生成。个人配置、会话、用量账本、账单、生成的年报和部署凭据不入库。测试使用隔离的临时目录与虚构数据。
 
 ## 关键产品决策
 
@@ -100,47 +71,6 @@ skill 只做：
 - 调用 CLI。
 - 检查结果。
 - 汇报输出位置和风险。
-
-## 命名
-
-最终选名：
-
-```text
-AgentRecord
-```
-
-npm 包名建议：
-
-```text
-agentrecord
-```
-
-CLI 命令：
-
-```bash
-agentrecord
-```
-
-原因：
-
-- 更像基础设施和记录层。
-- 比 `AgentPrint` 更少冲突。
-- 比 `Runmark` 更贴近 Agent 使用记录。
-- 比 `AgentStamp` 更少认证暗示。
-
-发布前必须重新检查 npm 名称可用性，因为 registry 状态可能变化。
-
-## 后续第一优先级
-
-第一优先级不是设计托管站点，而是迁移 v0.1 CLI：
-
-1. 创建真实 command 结构。
-2. 迁移 `runmark-profile` generator。
-3. 改名 Runmark -> AgentRecord。
-4. 私有状态从 `.runmark/` 改为 `.agentrecord/`。
-5. 跑通 `agentrecord build`。
-6. 跑通 `agentrecord validate`。
-7. 用用户真实数据生成第一版 AgentRecord profile。
 
 ## 判断标准
 

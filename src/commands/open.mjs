@@ -37,7 +37,7 @@ export async function runOpen({ options }) {
   }, null, 2));
 }
 
-async function openFile(file) {
+export async function openFile(file) {
   const candidates = openerCandidates(file);
   const failures = [];
 

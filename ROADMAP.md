@@ -39,7 +39,7 @@ Commands:
 
 Scope:
 
-- Migrate the proven generator logic from `/Users/iiwish/self/runmark-profile`.
+- Maintain the local profile generator in `src/build/`.
 - Rename public concepts from Runmark to AgentRecord.
 - Normalize Codex traces into a client-neutral event model.
 - Keep deterministic generation as the default; no LLM dependency.

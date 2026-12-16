@@ -1,0 +1,47 @@
+/* Self-contained poster proofs, shared by the report and the public studio. */
+.gallery{width:100%;min-width:0;position:relative;scroll-margin-top:96px}
+.gallery [hidden]{display:none!important}
+.gallery-head,.print-foot,.gallery label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gallery-head{justify-content:space-between;margin-bottom:28px}
+.gallery label{font-size:14px;font-weight:600;cursor:pointer;gap:9px}
+.gallery input{appearance:none;width:36px;height:21px;background:#77817e;border-radius:20px;margin:0;cursor:pointer;transition:background .16s;flex-shrink:0}
+.gallery input::before{content:"";display:block;width:15px;height:15px;margin:3px;background:white;border-radius:50%;transition:transform .16s}
+.gallery input:checked{background:#087664}
+.gallery input:checked::before{transform:translateX(15px)}
+:root[data-appearance=dark] .gallery input:checked{background:var(--accent)}
+:root[data-appearance=dark] .gallery input:checked::before{background:var(--paper)}
+.gallery .prints{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,284px),1fr));gap:30px;justify-content:center}
+.prints article{min-width:0;max-width:450px;width:100%;justify-self:center}
+.gallery button{display:inline-grid;place-items:center;position:relative;border:0;background:transparent;padding:0;color:inherit;cursor:pointer}
+.gallery button:disabled{opacity:.4;cursor:default}
+.gallery .proof{width:100%;aspect-ratio:3/4;cursor:zoom-in;transition:transform .18s;box-shadow:0 0 0 1px #8886}
+.gallery .proof:is(:hover,:focus-visible){transform:translateY(-4px)}
+.proof svg{position:absolute;top:10px;right:10px;width:36px;height:36px;box-sizing:border-box;background:#101413;color:white;padding:8px;border-radius:4px;opacity:0;transition:opacity .16s}
+.proof:is(:hover,:focus-visible) svg{opacity:1}
+.gallery canvas{width:100%;height:auto;display:block}
+.print-foot{margin-top:13px;gap:6px}
+.print-foot h3{flex:1;min-width:90px;font-size:18px;font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.print-foot button{height:40px;width:40px;border-radius:4px}
+.print-foot button:enabled:is(:hover,:focus-visible){background:#828c882c}
+.print-foot button[title]:hover::after{content:attr(title);position:absolute;bottom:100%;right:0;background:#252929;color:white;font-size:12px;padding:6px 9px;border-radius:4px;white-space:nowrap;z-index:1}
+.gallery dialog{border:0;color:#f8faf6;background:#191d1d;padding:13px 20px 16px;width:min(96%,572px);max-height:96dvh;border-radius:8px}
+.gallery dialog::backdrop{background:#060808d9}
+:root[data-appearance=light] .gallery dialog{color:var(--ink);background:var(--paper)}
+:root[data-appearance=light] .gallery dialog::backdrop{background:#20292494}
+:root[data-appearance=light] .gallery textarea{border-color:var(--rule)}
+.gallery dialog canvas{margin:8px auto 14px;width:clamp(min(100%,190px),calc((100dvh - 246px)*.75),100%)}
+.gallery dialog .print-foot{margin-top:0}
+.gallery dialog span{font:14px monospace}
+.gallery dialog [data-next]{margin-right:auto}
+.gallery textarea{margin:0 0 4px;width:100%;border:0;border-top:1px solid #444b49;color:inherit;background:none;resize:vertical;font:14px/1.5 Arial,sans-serif;display:block;padding:10px 0 0;height:98px}
+.gallery output:not(:empty){position:fixed;bottom:32px;z-index:30;left:50%;transform:translateX(-50%);background:#c4fa63;color:#101413;padding:8px 18px;font-size:14px;white-space:nowrap;box-shadow:0 2px 18px #0003;border-radius:4px}
+body:has(dialog[open]){overflow:hidden}
+:root[data-appearance=light] .gallery output:not(:empty){background:var(--accent);color:var(--paper)}
+@media(min-width:720px){.gallery .prints{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+@media(min-width:720px) and (max-width:1020px){
+  .gallery .prints{gap:16px}
+  .gallery .print-foot h3{font-size:15px}
+}
+@media(max-width:719px){.gallery .prints{gap:24px 18px}.gallery-head{margin-bottom:19px}.print-foot{margin-top:6px}.gallery dialog{padding:8px 12px}.gallery .print-foot h3{font-size:16px}}
+@media(max-width:360px){.print-foot{gap:2px}.gallery dialog .print-foot button{width:36px}}
+@media(prefers-reduced-motion:reduce){.gallery .proof:is(:hover,:focus-visible){transform:none}}

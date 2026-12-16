@@ -23,6 +23,8 @@ Usage:
   agentrecord --version
   agentrecord doctor
   agentrecord generate [--open] [--config <file>] [--owner <id>] [--display-name <name>] [--no-account-usage]
+  agentrecord wrapped [--year YYYY] [--timezone Area/City] [--output <dir>] [--open] [--png]
+  agentrecord sync [--year YYYY] [--ledger <file>] [--prune | --purge --confirm]
   agentrecord init [--dry-run] [--owner <id>] [--display-name <name>] [--profiles-dir <dir>] [--output <dir>]
   agentrecord scan [--config <file>] [--sessions-dir <dir>] [--opencode-db <file>] [--claude-code-projects-dir <dir>]
   agentrecord build [--config <file>] [--owner <id>] [--locale <locale>] [--display-name <name>] [--agent-context] [--no-account-usage] [--account-usage-timeout-ms <ms>] [--sessions-dir <dir>] [--opencode-db <file>] [--opencode-data-dir <dir>] [--no-opencode] [--claude-code-projects-dir <dir>] [--no-claude-code]
@@ -32,11 +34,34 @@ Usage:
 Commands:
   agentrecord doctor     Check local runtime and source availability
   agentrecord generate   Initialize if needed, build, validate, and optionally open
+  agentrecord wrapped    Generate a private annual report and anonymous poster
   agentrecord init       Create agentrecord.config.json
   agentrecord scan       Discover local AI-agent trace sources
   agentrecord build      Generate profile.json, evidence.jsonl, and HTML report
   agentrecord validate   Check schema, privacy boundary, and report integrity
   agentrecord open       Open profiles/<owner>/index.html
+
+Wrapped options:
+  --year <YYYY> --timezone <zone>       Calendar year and IANA zone (default: local)
+  --output <dir>                       Output directory (default: profiles/<owner>/wrapped/<year>)
+  --project-root <dir>                 Group workspaces under immediate child folders
+  --git-root <dir>                     Also count peak-day Git activity under this root
+  --codex-days <file>                  Local array of {start_date,tokens}, no account request
+  --codex-state <file>                 Override the local thread index
+  --no-archive                         Exclude Codex archives and use local tokens only
+  --antigravity-dir <dir>              Antigravity data root with conversations/*.db
+  --deepseek-dir <dir>                 DeepSeek Harness sessions directory
+  --no-deepseek                        Skip DeepSeek Harness
+  --workbuddy-dir <dir>                WorkBuddy projects directory (default ~/.workbuddy/projects)
+  --no-workbuddy                       Skip WorkBuddy
+  --from-ledger                        Read a prior sync without scanning sources
+  --ledger <file>                       Override local annual SQLite ledger
+  --theme <id>                          annual (default), tracks (tool shares), meters (provider tokens),
+                                        mix (branded annual); also accepts identity, tools, tokens,
+                                        streak, peak, duo, passport and anonymous
+  --billing <file>                      Private billing comparison JSON; never added to token totals
+  --no-antigravity                     Skip Antigravity
+  --png                                Render wrapped.png using local Chrome/Chromium
 
 Build options:
   --config <file>                       Read a specific agentrecord.config.json
@@ -69,6 +94,24 @@ if (options.help || !command || command === "help") {
 }
 
 const commands = {
+  sync: async ({options}) => {
+    try {
+      const { buildAnnual } = await import("./commands/wrapped.mjs");
+      console.log(JSON.stringify(await buildAnnual(options,true),null,2));
+    } catch (error) {
+      console.error("Sync:",error.message);
+      process.exitCode = 1;
+    }
+  },
+  wrapped: async args => {
+    try {
+      const { runWrapped } = await import("./commands/wrapped.mjs");
+      await runWrapped(args);
+    } catch (error) {
+      console.error("Wrapped:", error.message);
+      process.exitCode = 1;
+    }
+  },
   doctor: runDoctor,
   generate: runGenerate,
   init: runInit,

@@ -27,7 +27,8 @@ function switchMode(next){
   request++;
   controls.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
   promptBox.value=selected()[account.checked?"account":"local"][mode];
-  promptBox.rows=mode==="agent"?11:4;
+  promptBox.rows=mode==="agent"?11:6;
+  promptBox.scrollTop=0;
   el("copy").querySelector("span").textContent=mode==="agent"?"复制给 AI":"复制终端命令";
   el("hint").textContent=mode==="agent"?"适用于能运行本机命令的助手，如 Codex、Claude Code。":
     platform.value==="wsl"?"在记录所在的 WSL 发行版中运行，使用 Node.js 24+。同目录的年报会被覆盖。":

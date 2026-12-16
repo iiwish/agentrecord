@@ -20,10 +20,10 @@ export function instructions(year, version, platform) {
       : "只读本机用量，不查询账户、不登录。";
     // Quoted tilde is expanded by AgentRecord itself, including in PowerShell.
     const terminal = `${runner} wrapped --year ${year} --locale zh-CN${account ? "" : " --no-account-usage"} --output "${folder}" --open`;
-    const agent = `请在我的电脑上生成并打开 ${year} 年中文 AI 年报。请直接执行；若没有本机终端权限，只给我可运行的命令。
-先确认记录所在环境（当前选择：${platforms[platform]}）和 Node.js 24+、npx。Windows 与 WSL 分开统计，位置不明确先问我。无需另装 SQLite，安装依赖前先征得同意（允许 npx 下载本工具及其依赖）。
+    const agent = `请直接在本机生成并打开 ${year} 年中文 AI 年报。没有终端权限就只给我命令。
+目标环境：${platforms[platform]}。请确认 AI 工具的记录在这个环境里，Windows 和 WSL 不混算。检查 Node.js 24+ 和 npx；允许 npx 下载工具及依赖，缺少运行环境先问我，无需另装 SQLite。
 
-在用户主目录执行，PowerShell 用 npx.cmd，其他环境用 npx。若目录已有报告，改用新的同级目录：
+在用户主目录执行。Windows PowerShell 用 npx.cmd，其他环境用 npx。已有年报时改用新目录：
 ${terminal}
 
 ${scope}不打开厂商控制台，不读取密钥或导入账单，不上传数据，不修改项目。

@@ -83,7 +83,9 @@ test("No-login CLI respects native and overridden homes with no sqlite3 in PATH"
   assert.equal(status.extra_sources.codex_archive,true);
   assert.equal(status.claude_code_default.projects_dir,path.join(env.CLAUDE_CONFIG_DIR,"projects"));
   assert.equal(status.opencode_default.data_dir,path.join(env.XDG_DATA_HOME,"opencode"));
-  const report=cli("wrapped","--year","2025","--no-account-usage","--output","~/.agentrecord/recaps/2025-local");
+  // This PATH intentionally has no browser, wslview or PowerShell launcher.
+  const report=cli("wrapped","--year","2025","--no-account-usage","--output","~/.agentrecord/recaps/2025-local",
+    ...(process.platform==="linux"?["--open"]:[]));
   assert.equal(report.total,53);
   assert.deepEqual(report.warnings,[]);
   assert.equal(report.dir,path.join(home,".agentrecord/recaps/2025-local"));

@@ -11,11 +11,23 @@ export default {
     if (headers.get("Origin") !== origin || (headers.get("Sec-Fetch-Site") ?? "same-origin") !== "same-origin") return reply(403);
     if (headers.get("DNT") === "1" || headers.get("Sec-GPC") === "1") return reply(204);
     if (headers.get("Content-Type") !== "application/json" || headers.has("Content-Encoding")) return reply(415);
-    // Reject chunked/oversized input before touching the body. The site posts a string of known length.
-    const length = Number(headers.get("Content-Length"));
-    if (!Number.isInteger(length) || length < 1 || length > 96) return reply(413);
+    // HTTP/2 and HTTP/3 can omit Content-Length. Enforce the limit on the stream too.
+    const limit = 96;
+    if (headers.has("Content-Length")) {
+      const length = Number(headers.get("Content-Length"));
+      if (!Number.isInteger(length) || length < 1 || length > limit) return reply(413);
+    }
     let data;
-    try { data = await request.json(); } catch { return reply(400); }
+    try {
+      const bytes = new Uint8Array(limit);
+      let size = 0;
+      for await (const chunk of request.body) {
+        if (size + chunk.byteLength > limit) return reply(413);
+        bytes.set(chunk, size);
+        size += chunk.byteLength;
+      }
+      data = JSON.parse(new TextDecoder().decode(bytes.subarray(0,size)));
+    } catch { return reply(400); }
     if (!Array.isArray(data) || data.length !== 3 || !validEvent(...data)) return reply(400);
     const [event, detail, theme] = data;
     try {

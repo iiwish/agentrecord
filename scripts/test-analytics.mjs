@@ -39,6 +39,23 @@ test("only closed enums enter the write-only analytics binding", async()=>{
   assert.equal((await worker.fetch(post(),{})).status,503);
 });
 
+test("content length may be absent but the byte limit still applies across chunks",async()=>{
+  const headers=post().headers;
+  headers.delete("Content-Length");
+  let writes=0;
+  async function run(...chunks) {
+    const body=new ReadableStream({start(c){
+      for (const text of chunks) c.enqueue(new TextEncoder().encode(text));
+      c.close();
+    }});
+    const request=new Request(origin+"/_events",{method:"POST",headers,body,duplex:"half"});
+    return (await worker.fetch(request,{EVENTS:{writeDataPoint:()=>writes++}})).status;
+  }
+  assert.equal(await run('["page_view",','"poster","dark"]'),204);
+  assert.equal(await run(" ".repeat(75),JSON.stringify(event)),413);
+  assert.equal(writes,1);
+});
+
 test("homepage counts one visible navigation, ignores reload attribution and honors opt-out", async()=>{
   function visit({host=origin,nav="navigate",prefs={},disabled=false}={}) {
     const calls=[], listeners={}, box={};
